@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faiz Web Studio – Admin</title>
+<style>
+:root{--bg:#050d24;--card:#0a1430;--ink:#f2f6ff;--muted:#9fb0d6;--line:#1c2b57;--brand:#1fa8ff;--brand2:#2563eb;--bad:#ff6b6b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#050d24}}
+html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;max-width:760px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}p.s{color:var(--muted);margin:0 0 16px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0f1f4a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin:4px 0 10px}
+label{font-size:13px;color:var(--muted)}
+button{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.g{background:transparent;border:1px solid var(--line);color:var(--ink)}button.d{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}.tabs button{background:transparent;border:1px solid var(--line);white-space:nowrap}.tabs button.on{border-color:var(--brand);color:var(--brand)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.row:first-child{border-top:0}
+.row small{color:var(--muted);display:block}.err{color:var(--bad);font-size:13px;min-height:18px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="login" class="card" style="margin-top:12vh">
+<h1>Faiz Web Studio – Admin</h1><p class="s">Enter password to continue.</p>
+<input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<div class="err" id="err"></div><button id="go" type="button">Login</button>
+<p class="s" style="margin-top:12px">Default password: <b>faiz123</b> (change it in Settings).</p></div>
+
+<div id="app" hidden>
+<h1>Admin Dashboard</h1><p class="s">Faiz Web Studio – Websites That Bring Customers</p>
+<div class="tabs"><button class="on" data-t="inq">Inquiries</button><button data-t="svc">Services</button><button data-t="pf">Portfolio</button><button data-t="ce">Certificates</button><button data-t="ow">Other Work &amp; Services</button><button data-t="set">Settings</button><button class="g" id="out">Logout</button></div>
+
+<div id="t-inq" class="card"><div id="inqList"></div>
+<hr style="border:0;border-top:1px solid var(--line)"><label>Add inquiry manually</label>
+<input id="iN" placeholder="Name"><input id="iP" placeholder="Phone / WhatsApp"><textarea id="iM" rows="2" placeholder="Message"></textarea>
+<button id="iAdd" type="button">Add</button></div>
+
+<div id="t-svc" class="card" hidden><div id="svcList"></div>
+<hr style="border:0;border-top:1px solid var(--line)"><label>New service</label>
+<input id="sN" placeholder="Service name"><input id="sD" placeholder="Short description"><input id="sP" placeholder="Price (e.g. From Rs 15,000)">
+<button id="sAdd" type="button">Add service</button></div>
+
+<div id="t-pf" class="card" hidden><div id="pfList"></div>
+<hr style="border:0;border-top:1px solid var(--line)"><label>New project</label>
+<input id="pN" placeholder="Website / project name"><input id="pU" placeholder="Link (https://...)"><button id="pAdd" type="button">Add project</button></div>
+
+<div id="t-ow" class="card" hidden><div id="owList"></div>
+<hr style="border:0;border-top:1px solid var(--line)"><label>New other work</label>
+<input id="oN" placeholder="Work title"><input id="oD" placeholder="Short description"><input id="oU" placeholder="Link (optional, https://...)"><button id="oAdd" type="button">Add work</button></div>
+
+<div id="t-ce" class="card" hidden><div id="ceList"></div>
+<hr style="border:0;border-top:1px solid var(--line)"><label>New certificate</label>
+<input id="cN" placeholder="Certificate title"><input id="cF" type="file" accept="image/*"><div class="err" id="cE"></div><button id="cAdd" type="button">Add certificate</button></div>
+
+<div id="t-set" class="card" hidden>
+<label>Business name</label><input id="bN"><label>WhatsApp number (digits, with country code)</label><input id="bW" placeholder="923001234567">
+<label>Phone shown on site</label><input id="bPh"><label>Email</label><input id="bE"><label>Working hours</label><input id="bH"><label>Location</label><input id="bL">
+<label>Main heading</label><input id="bT"><label>Intro text</label><textarea id="bI" rows="2"></textarea>
+<label>New admin password</label><input id="bP" type="password" placeholder="Leave blank to keep">
+<button id="sv" type="button">Save settings</button> <span id="ok" class="s"></span>
+<hr style="border:0;border-top:1px solid var(--line)"><p class="s">Visitors only see changes after you download the updated file and upload it to your hosting in place of the old index.html.</p>
+<button id="dl" type="button">Download updated index.html</button></div>
+</div>
+<script>
+(function(){
+var K='fw_admin',D={pw:'faiz123',biz:{n:'Faiz Web Studio',w:'923163587772',ph:'+92 316 3587772',e:'aleefaiz81@gmail.com',hrs:'Mon–Sat, 10 AM – 7 PM',loc:'Sukkur, Pakistan',h:'Build your dream website with Faiz Web',l:'Quality work at discounted prices. For details, call or WhatsApp us. We reply within 24 hours.'},
+inq:[],ce:[],ow:[['Digital Marketing','Grow your brand and customers online.'],['Google Ads','Paid search and display campaigns.'],['Search Engine (SEO)','Rank higher on Google and Maps.'],['Social Media Marketing','Facebook, Instagram and TikTok promotion.'],['Logo & Graphic Design','Logos, banners and social media posts.'],['Data Entry & Forms','Online forms, sheets and typing work.']].map(function(x){return{n:x[0],d:x[1],u:''}}),pf:[1,2,3,4].map(function(i){return{n:'Website name',u:''}}),svc:[['Website Development','Fast, modern sites built around your business.'],['E-Commerce Solutions','Online stores that are easy to run and ready to sell.'],['Web Design','Clean, on-brand layouts that look right on every screen.'],['Hosting & Domain','Reliable hosting, domain registration and setup.']].map(function(a){return{n:a[0],d:a[1],p:''}})};
+var S;function load(){var o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}S=o||{};['pw','inq','pf','svc','ow','ce'].forEach(function(k){if(!S[k])S[k]=D[k]});S.biz=Object.assign({},D.biz,S.biz||{})}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+load();var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function render(){
+$('inqList').innerHTML=S.inq.length?S.inq.map(function(q,i){return '<div class="row"><div><b>'+esc(q.n)+'</b> · '+esc(q.p)+'<small>'+esc(q.m)+'</small></div><button class="d" data-di="'+i+'">Delete</button></div>'}).join(''):'<p class="s">No inquiries yet.</p>';
+$('svcList').innerHTML=S.svc.map(function(v,i){return '<div class="row"><div><b>'+esc(v.n)+'</b><small>'+esc(v.p||'No price set')+'</small></div><button class="d" data-ds="'+i+'">Delete</button></div>'}).join('');
+$('ceList').innerHTML=S.ce.map(function(v,i){return '<div class="row"><div style="display:flex;gap:10px;align-items:center"><img src="'+v.img+'" alt="" style="width:56px;height:42px;object-fit:cover;border-radius:6px"><b>'+esc(v.n)+'</b></div><button class="d" data-dc="'+i+'">Delete</button></div>'}).join('')||'<p class="s">No certificates yet.</p>';
+$('owList').innerHTML=S.ow.map(function(v,i){return '<div class="row"><div><b>'+esc(v.n)+'</b><small>'+esc(v.d||'')+'</small></div><button class="d" data-do="'+i+'">Delete</button></div>'}).join('')||'<p class="s">No works.</p>';
+$('pfList').innerHTML=S.pf.map(function(v,i){return '<div class="row"><div><b>'+esc(v.n)+'</b><small>'+esc(v.u||'No link')+'</small></div><button class="d" data-dp="'+i+'">Delete</button></div>'}).join('')||'<p class="s">No projects.</p>';
+var b=S.biz;$('bN').value=b.n;$('bW').value=b.w;$('bPh').value=b.ph;$('bE').value=b.e;$('bH').value=b.hrs;$('bL').value=b.loc;$('bT').value=b.h;$('bI').value=b.l}
+function show(){$('login').hidden=true;$('app').hidden=false;render()}
+$('go').onclick=function(){if($('pw').value===S.pw){try{sessionStorage.setItem('fw_in','1')}catch(e){}show()}else $('err').textContent='Wrong password'};
+$('pw').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('out').onclick=function(){try{sessionStorage.removeItem('fw_in')}catch(e){}$('app').hidden=true;$('login').hidden=false;$('pw').value=''};
+document.querySelectorAll('.tabs [data-t]').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs [data-t]').forEach(function(x){x.classList.toggle('on',x===b)});['inq','svc','pf','ce','ow','set'].forEach(function(t){$('t-'+t).hidden=t!==b.dataset.t})}});
+$('iAdd').onclick=function(){if(!$('iN').value.trim())return;S.inq.unshift({n:$('iN').value,p:$('iP').value,m:$('iM').value});$('iN').value=$('iP').value=$('iM').value='';save();render()};
+$('sAdd').onclick=function(){if(!$('sN').value.trim())return;S.svc.push({n:$('sN').value,d:$('sD').value,p:$('sP').value});$('sN').value=$('sD').value=$('sP').value='';save();render()};
+$('cAdd').onclick=function(){var f=$('cF').files[0],n=$('cN').value.trim();$('cE').textContent='';if(!n||!f){$('cE').textContent='Enter a title and choose an image.';return}
+var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var m=900,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+S.ce.push({n:n,img:c.toDataURL('image/jpeg',.75)});$('cN').value='';$('cF').value='';save();render()};im.onerror=function(){$('cE').textContent='Could not read this image.'};im.src=u};
+$('oAdd').onclick=function(){if(!$('oN').value.trim())return;S.ow.push({n:$('oN').value,d:$('oD').value,u:$('oU').value});$('oN').value=$('oD').value=$('oU').value='';save();render()};
+$('pAdd').onclick=function(){if(!$('pN').value.trim())return;S.pf.push({n:$('pN').value,u:$('pU').value});$('pN').value=$('pU').value='';save();render()};
+document.addEventListener('click',function(e){var a=e.target.dataset;if(a.di!==undefined){S.inq.splice(+a.di,1);save();render()}if(a.dc!==undefined){S.ce.splice(+a.dc,1);save();render()}if(a.do!==undefined){S.ow.splice(+a.do,1);save();render()}if(a.dp!==undefined){S.pf.splice(+a.dp,1);save();render()}if(a.ds!==undefined){S.svc.splice(+a.ds,1);save();render()}});
+$('sv').onclick=function(){S.biz={n:$('bN').value,w:$('bW').value,ph:$('bPh').value,e:$('bE').value,hrs:$('bH').value,loc:$('bL').value,h:$('bT').value,l:$('bI').value};if($('bP').value){S.pw=$('bP').value;$('bP').value=''}save();$('ok').textContent='Saved ✓'};
+$('dl').onclick=function(){fetch('index.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+var c=JSON.stringify({biz:S.biz,svc:S.svc,pf:S.pf,ow:S.ow,ce:S.ce}).replace(/</g,'\\u003c');
+var a=t.indexOf('/*FWCFG*/'),z=t.indexOf('/*END*/');if(a<0||z<0)throw 0;
+var o=t.slice(0,a)+'/*FWCFG*/'+c+t.slice(z);
+var l=document.createElement('a');l.href=URL.createObjectURL(new Blob([o],{type:'text/html'}));l.download='index.html';l.click();$('ok').textContent='Downloaded ✓'}).catch(function(){$('ok').textContent='Could not read index.html. Keep admin.html in the same folder/host as index.html.'})};
+try{if(sessionStorage.getItem('fw_in')==='1')show()}catch(e){}
+})();
+</script></body></html>
