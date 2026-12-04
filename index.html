@@ -269,6 +269,8 @@ if(C&&C.ow)OW=C.ow;
 $('owg').innerHTML='';OW.forEach(function(w){var u=/^https?:\/\//.test(w.u||''),e=document.createElement(u?'a':'div');e.className='owc';if(u){e.href=w.u;e.target='_blank';e.rel='noopener'}
  var b=document.createElement('b');b.textContent=w.n;var p=document.createElement('span');p.textContent=w.d||'';if(/^data:image\//.test(w.img||'')){var im=document.createElement('img');im.src=w.img;im.alt=w.n;im.className='ci';im.loading='lazy';e.appendChild(im)}
  e.appendChild(b);e.appendChild(p);if(w.p){var pe=document.createElement('em');pe.className='pr';pe.textContent=w.p;e.appendChild(pe)}$('owg').appendChild(e)});
+var SBU='https://xidthfuvqrbphmsiupzt.supabase.co/rest/v1/reviews',SBK='sb_publishable_aW6yULbnp7CM2DKKtNiblQ_pezwmq--';
+function sbf(q,m,b){return fetch(SBU+q,{method:m||'GET',headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw 0;return r.status===204||r.status===201?null:r.json()})}
 var RV=((C&&C.rv)||[]).slice(),RD=[];
 var showAll=false;
 var LBL5=['','Bad','Poor','Average','Good','Excellent'];
@@ -297,12 +299,12 @@ drawSp(5);$('rsp').addEventListener('click',function(e){var b=e.target.closest('
 drawRv();
 $('rvmore').addEventListener('click',function(){showAll=!showAll;drawRv()});
 $('rvw').addEventListener('click',function(){$('rvf').hidden=!$('rvf').hidden});
-if(DB)fetch(DB+'/reviews.json').then(function(r){return r.json()}).then(function(o){RD=Object.keys(o||{}).map(function(k){return o[k]}).filter(function(r){return r&&r.n&&r.t&&r.ok!==false}).sort(function(a,b){return(b.ts||0)-(a.ts||0)});drawRv()}).catch(function(){});
-function rvMsg(){var n=$('rn').value.trim(),t=$('rt').value.trim();if(!n||!t){$('re').textContent='Please enter your name and review.';return null}if(!DB){$('re').textContent='Reviews are not available right now. Please try again later.';return null}$('re').textContent='';return 1}
+sbf('?select=*&order=ts.desc').then(function(o){RD=(o||[]).filter(function(r){return r&&r.n&&r.t&&r.ok!==false});drawRv()}).catch(function(){});
+function rvMsg(){var n=$('rn').value.trim(),t=$('rt').value.trim();if(!n||!t){$('re').textContent='Please enter your name and review.';return null}$('re').textContent='';return 1}
 $('rs').addEventListener('click',function(){var m=rvMsg();if(!m)return;var last=0;try{last=+localStorage.getItem('fw_rvt')||0}catch(e){}
 if(Date.now()-last<60000){$('re').textContent='Please wait a minute before sending another review.';return}
 var o={n:$('rn').value.trim().slice(0,60),r:+$('rr').value,t:$('rt').value.trim().slice(0,500),ts:Date.now(),ok:true};
-fetch(DB+'/reviews.json',{method:'POST',body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;RD.unshift(o);drawRv();$('rn').value=$('rt').value='';setSp(5);$('re').textContent='Thank you! Your review has been published.';try{localStorage.setItem('fw_rvt',String(Date.now()))}catch(e){}}).catch(function(){$('re').textContent='Could not submit right now. Please try again.'})});
+sbf('','POST',o).then(function(){RD.unshift(o);drawRv();$('rn').value=$('rt').value='';setSp(5);$('re').textContent='Thank you! Your review has been published.';try{localStorage.setItem('fw_rvt',String(Date.now()))}catch(e){}}).catch(function(){$('re').textContent='Could not submit right now. Please try again.'})});
 function logInq(){try{var o=JSON.parse(localStorage.getItem('fw_admin')||'null')||{inq:[]};o.inq=o.inq||[];o.inq.unshift({n:$('n').value.trim(),p:$('p').value.trim(),m:$('s').value+': '+$('m').value.trim()});localStorage.setItem('fw_admin',JSON.stringify(o))}catch(e){}}
 function setStatus(off,msg){$('badge').className='badge '+(off?'closed':'open');$('status').textContent=off?(msg||'We are offline right now. We’ll reply as soon as we’re back.'):'We’re online 24/7'}
 var B0=(C&&C.biz)||{};setStatus(!!B0.off,B0.offMsg);

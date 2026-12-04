@@ -111,6 +111,8 @@ function load(){var o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}S
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 load();
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var SBU='https://xidthfuvqrbphmsiupzt.supabase.co/rest/v1/reviews',SBK='sb_publishable_aW6yULbnp7CM2DKKtNiblQ_pezwmq--';
+function sbf(q,m,b){return fetch(SBU+q,{method:m||'GET',headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:b?JSON.stringify(b):undefined}).then(function(r){if(!r.ok)throw 0;return r.status===204||r.status===201?null:r.json()})}
 function db(){return (S.biz.db||'').trim().replace(/\/+$/,'')}
 var RULES='{\n  "rules": {\n    "reviews": {\n      ".read": true,\n      "$id": {\n        ".write": true,\n        ".validate": "newData.hasChildren([\'n\',\'r\',\'t\']) && newData.child(\'r\').val() >= 1 && newData.child(\'r\').val() <= 5 && newData.child(\'t\').val().length <= 500"\n      }\n    },\n    "status": { ".read": true, ".write": true },\n    "site": { ".read": true, ".write": true }\n  }\n}';
 $('rules').value=RULES;$('cp').onclick=function(){$('rules').select();try{document.execCommand('copy')}catch(e){}};
@@ -127,9 +129,9 @@ return '<div class="row" style="flex-direction:column;align-items:stretch"><div 
 +'<div id="rp-'+E+'" hidden style="margin-top:10px"><textarea rows="2" placeholder="Write a public reply (shown under this review)">'+esc(v.reply||'')+'</textarea><button type="button" data-rps="'+E+'" data-k="'+kind+'" data-ref="'+R+'">Save reply</button></div>'
 +'<div id="ed-'+E+'" hidden style="margin-top:10px"><input placeholder="Customer name" value="'+esc(v.n)+'"><select>'+opts+'</select><textarea rows="3" placeholder="Review text">'+esc(v.t||'')+'</textarea><button type="button" data-eds="'+E+'" data-k="'+kind+'" data-ref="'+R+'">Save changes</button></div></div>'}
 function drawRv(){var h='';RDa.forEach(function(v){h+=rvRow(v,'l',v.k)});S.rv.forEach(function(v,i){h+=rvRow(v,'m',String(i))});
- $('rvList').innerHTML=h||'<p class="s">No reviews yet.</p>';var t=RDa.length+S.rv.length;stats();$('rvN').textContent='Total reviews: '+t+(db()?' (live: '+RDa.length+', manual: '+S.rv.length+')':' (set the live database URL in Settings to receive customer reviews directly)')}
-function loadRv(){var d=db();if(!d){RDa=[];drawRv();return}
- fetch(d+'/reviews.json').then(function(r){return r.json()}).then(function(o){RDa=Object.keys(o||{}).map(function(k){var x=o[k]||{};x.k=k;return x}).filter(function(x){return x.n}).sort(function(a,b){return(b.ts||0)-(a.ts||0)});drawRv()}).catch(function(){$('rvN').textContent='Could not load live reviews. Check the database URL and rules.'})}
+ $('rvList').innerHTML=h||'<p class="s">No reviews yet.</p>';var t=RDa.length+S.rv.length;stats();$('rvN').textContent='Total reviews: '+t+' (live: '+RDa.length+', manual: '+S.rv.length+')'}
+function loadRv(){
+ sbf('?select=*&order=ts.desc').then(function(o){RDa=(o||[]).map(function(x){x.k=x.id;return x}).filter(function(x){return x.n});drawRv()}).catch(function(){$('rvN').textContent='Could not load reviews from Supabase. Check the table and policy.'})}
 function stats(){var all=RDa.concat(S.rv),sum=0;all.forEach(function(v){sum+=+v.r||5});
 $('kS').textContent=S.biz.off?'Offline':'Online';$('kS').className='kv '+(S.biz.off?'bad':'ok');$('hpT').textContent=S.biz.off?'Offline':'Online';$('hp').className='pill'+(S.biz.off?' off':'');
 $('kR').textContent=all.length;$('kRs').textContent=all.length?(sum/all.length).toFixed(1)+' average rating':'No reviews yet';
@@ -200,10 +202,10 @@ if(a.rpt!==undefined){var bx=$('rp-'+a.rpt);if(bx)bx.hidden=!bx.hidden}
 if(a.edt!==undefined){var ex=$('ed-'+a.edt);if(ex)ex.hidden=!ex.hidden}
 if(a.eds!==undefined){var bx2=$('ed-'+a.eds),nn=bx2.querySelector('input').value.trim().slice(0,60),rr=+bx2.querySelector('select').value,tt=bx2.querySelector('textarea').value.trim().slice(0,500);
  if(!nn||!tt){alert('Name and review text are required.');return}
- if(a.k==='m'){Object.assign(S.rv[+a.ref],{n:nn,r:rr,t:tt});save();render()}else fetch(db()+'/reviews/'+a.ref+'.json',{method:'PATCH',body:JSON.stringify({n:nn,r:rr,t:tt})}).then(function(x){if(!x.ok)throw 0;loadRv()}).catch(function(){$('rvN').textContent='Could not save the edit. Check the database URL and rules.'})}
+ if(a.k==='m'){Object.assign(S.rv[+a.ref],{n:nn,r:rr,t:tt});save();render()}else sbf('?id=eq.'+a.ref,'PATCH',{n:nn,r:rr,t:tt}).then(loadRv).catch(function(){$('rvN').textContent='Could not save the edit. Check the database URL and rules.'})}
 if(a.rps!==undefined){var val=$('rp-'+a.rps).querySelector('textarea').value.trim();
- if(a.k==='m'){S.rv[+a.ref].reply=val;save();render()}else fetch(db()+'/reviews/'+a.ref+'.json',{method:'PATCH',body:JSON.stringify({reply:val})}).then(function(x){if(!x.ok)throw 0;loadRv()}).catch(function(){$('rvN').textContent='Could not save the reply. Check the database URL and rules.'})}
-if(a.del!==undefined&&confirm('Delete this review?')){if(a.k==='m'){S.rv.splice(+a.ref,1);save();render()}else fetch(db()+'/reviews/'+a.ref+'.json',{method:'DELETE'}).then(loadRv)}
+ if(a.k==='m'){S.rv[+a.ref].reply=val;save();render()}else sbf('?id=eq.'+a.ref,'PATCH',{reply:val||null}).then(loadRv).catch(function(){$('rvN').textContent='Could not save the reply. Check the database URL and rules.'})}
+if(a.del!==undefined&&confirm('Delete this review?')){if(a.k==='m'){S.rv.splice(+a.ref,1);save();render()}else sbf('?id=eq.'+a.ref,'DELETE').then(loadRv).catch(function(){$('rvN').textContent='Could not delete.'})}
 if(a.di!==undefined){S.inq.splice(+a.di,1);save();render()}});
 $('sv').onclick=function(){Object.assign(S.biz,{n:$('bN').value,w:$('bW').value,ph:$('bPh').value,e:$('bE').value,hrs:$('bH').value,loc:$('bL').value,h:$('bT').value,l:$('bI').value,db:$('bD').value.trim(),fb:$('bFb').value.trim(),ig:$('bIg').value.trim(),yt:$('bYt').value.trim(),tt:$('bTt').value.trim(),ann:$('bAn').value.trim(),annU:$('bAu').value.trim()});if($('bP').value){S.pw=$('bP').value;$('bP').value=''}save();$('ok').textContent='Saved ✓';loadRv()};
 var FONTS=['Inter','Poppins','Roboto','Montserrat','Open Sans','Lato','Nunito','Raleway','Playfair Display','Merriweather'];
