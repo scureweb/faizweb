@@ -1,5 +1,5 @@
-// Faiz Web Studio – service worker (needed so Chrome offers "Install app")
-var C='fw-v2';
+// Faiznaxa Studio – service worker (needed so Chrome offers "Install app")
+var C='fn-v3';
 self.addEventListener('install',function(e){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',function(e){
