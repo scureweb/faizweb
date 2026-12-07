@@ -381,6 +381,13 @@ h1,h2,h3,.sh p,.sh2 p{text-wrap:balance}
 .rvbh{display:flex;align-items:center;justify-content:space-between;background:#132238;color:#fff;padding:13px 16px;font:700 15px var(--bf)}
 .rvbh b{background:#F2C879;color:#132238;border-radius:999px;min-width:28px;padding:2px 10px;text-align:center;font-size:14px}
 .rvbox #rvl{margin:0;border:0;border-radius:0;background:transparent;padding:12px;max-height:560px;overflow-y:auto}
+
+.rvbh{width:100%;border:0;cursor:pointer;text-align:left}
+.rvr{display:flex;align-items:center;gap:10px}
+.rvch{transition:transform .2s}
+.rvbox.open .rvch{transform:rotate(180deg)}
+#rvl[hidden]{display:none}
+.rvbox:not(.open){background:#132238}
 </style>
 <meta name="theme-color" content="#132238">
 </head>
@@ -402,7 +409,7 @@ h1,h2,h3,.sh p,.sh2 p{text-wrap:balance}
 <div class="rsum"><div class="rbig"><b class="rvnum" id="rva">0.0</b><div class="rst" id="rvst"></div><small id="rvn"></small></div><div class="rbars" id="rvbars"></div></div>
 <button type="button" class="rwb" id="rvw">Write a review</button>
 <div class="rf" id="rvf" hidden><input id="rn" placeholder="Your name" maxlength="60"><input type="hidden" id="rr" value="5"><div class="sp" id="rsp"></div><textarea id="rt" rows="3" placeholder="Share details of your experience" maxlength="500"></textarea><div class="e" id="re"></div><div class="b"><button type="button" id="rs">Submit review</button></div></div>
-<div class="rvbox" id="rvbox"><div class="rvbh"><span>All Reviews</span><b id="rvhc">0</b></div><div id="rvl"></div></div><button type="button" class="rvm" id="rvmore" hidden></button></section>
+<div class="rvbox" id="rvbox"><button type="button" class="rvbh" id="rvtog" aria-expanded="false" aria-controls="rvl"><span>All Reviews</span><span class="rvr"><b id="rvhc">0</b><svg class="rvch" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div id="rvl" hidden></div></div><button type="button" class="rvm" id="rvmore" hidden></button></section>
 <span id="home"></span><div class="sh" id="svch"><span>What we do</span><h2>Core Services</h2><p>Everything your business needs to look credible, rank higher and win customers online.</p></div><section class="svc" id="services" aria-label="Services"><button type="button" class="tile" data-s="Website Development"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>Website Development</h3><p>A website that brings you customers, not just visitors.</p></button><button type="button" class="tile" data-s="E-Commerce Solutions"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg></div><h3>E-Commerce Solutions</h3><p>Online stores that sell for you around the clock.</p></button><button type="button" class="tile" data-s="Web Design"><div class="ic"><svg viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></div><h3>Web Design</h3><p>Clean, on-brand design that builds instant trust.</p></button><button type="button" class="tile" data-s="Hosting &amp; Domain"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z"/><path d="M12 17v-6m-3 3 3-3 3 3"/></svg></div><h3>Hosting &amp; Domain</h3><p>Reliable hosting and domain setup, fully managed for you.</p></button></section>
 <div class="sdet" id="sdet" hidden aria-live="polite"><h3 id="sdt"></h3><ul id="sdl"></ul><a href="#contact" id="sdc">Get a quote</a></div>
 <div class="wrap">
@@ -566,6 +573,8 @@ var bh='';for(var s5=5;s5>=1;s5--)bh+='<div class="rbr"><span>'+s5+'</span><div 
 $('rvmore').hidden=true;$('rvmore').textContent=showAll?'Show fewer reviews':'Show all '+n+' reviews'}
 drawSp(5);$('rsp').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setSp(+b.dataset.v)});
 drawRv();
+function rvOpen(o){var bx=$('rvbox');bx.classList.toggle('open',o);$('rvl').hidden=!o;$('rvtog').setAttribute('aria-expanded',o?'true':'false')}
+$('rvtog').addEventListener('click',function(){rvOpen($('rvl').hidden)});
 $('rvmore').addEventListener('click',function(){showAll=!showAll;drawRv()});
 $('rvw').addEventListener('click',function(){$('rvf').hidden=!$('rvf').hidden});
 sbf('?select=*&order=ts.desc').then(function(o){RD=(o||[]).filter(function(r){return r&&r.n&&r.t&&r.ok!==false});drawRv()}).catch(function(){});
@@ -633,7 +642,7 @@ document.querySelectorAll('[href="#portfolio"]').forEach(function(a){a.addEventL
 $('pfx').addEventListener('click',function(){$('portfolio').hidden=true});
 function openOw(){hidePanels();$('portfolio').hidden=true;$('otherworks').hidden=false;$('otherworks').scrollIntoView({behavior:'smooth',block:'start'})}
 document.querySelectorAll('[href="#otherworks"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openOw()})});
-function openRv(){showAll=true;drawRv();$('reviews').scrollIntoView({behavior:'smooth',block:'start'})}
+function openRv(){showAll=true;drawRv();rvOpen(true);$('reviews').scrollIntoView({behavior:'smooth',block:'start'})}
 document.querySelectorAll('[href="#reviews"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openRv()})});
 $('owx').addEventListener('click',function(){$('otherworks').hidden=true});
 document.querySelectorAll('.faq details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)document.querySelectorAll('.faq details').forEach(function(o){if(o!==d)o.open=false})})});
