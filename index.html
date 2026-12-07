@@ -776,6 +776,16 @@ body{background:
 #otherworks .owc b{color:#fff}
 #otherworks .owc span{color:#C9D2E6}
 #otherworks a.owc:hover{border-color:#F2D98C;box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 0 3px rgba(244,198,106,.18)}
+/* small, even gaps instead of big ones */
+.qnav{margin-bottom:10px}
+.rvc{padding-bottom:14px}
+.wrap{gap:8px;margin-bottom:8px}
+.card.faq{margin-bottom:8px}
+body{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+/* project form fields: dark, same as Core Services tiles */
+.wrap>.card:not(#contact) input,.wrap>.card:not(#contact) select,.wrap>.card:not(#contact) textarea{background:linear-gradient(180deg,#1C3052,#162747);color:#fff;color-scheme:dark}
+.wrap>.card:not(#contact) input::placeholder,.wrap>.card:not(#contact) textarea::placeholder{color:#9FB0C8}
+.wrap>.card:not(#contact) select option{background:#162747;color:#fff}
 </style>
 <meta name="theme-color" content="#0B1030">
 </head>
